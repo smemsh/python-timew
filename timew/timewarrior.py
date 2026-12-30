@@ -16,13 +16,13 @@ class TimeWarrior:
         self.simulate = simulate
 
     def annotate(self, id, annotation):
-        """Add annotation to an existing interval
+        """Add an annotation to one or more intervals
 
         Args:
-            id (int): The Timewarrior id
+            id (int or list[int]): One or more Timewarrior ids
             annotation (str): Annotation text to be set
         """
-        return self.__execute("annotate", f"@{id}", f"{annotation}")
+        return self.__execute("annotate", *self.__interval_ids(id), f"{annotation}")
 
     def cancel(self):
         """If there is an open interval, it is abandoned."""
@@ -38,12 +38,12 @@ class TimeWarrior:
         return self.__execute("continue", f"@{id}")
 
     def delete(self, id):
-        """Deletes an interval.
+        """Deletes one or more intervals.
 
         Args:
-            id (int): The Timewarrior id to be deleted
+            id (int or list[int]): One or more Timewarrior ids to be deleted
         """
-        return self.__execute("delete", f"@{id}")
+        return self.__execute("delete", *self.__interval_ids(id))
 
     def join(self, id1, id2):
         """Joins two intervals, by using the earlier of the two start times,
@@ -60,10 +60,10 @@ class TimeWarrior:
         """Defer the end date of a closed interval.
 
         Args:
-            id (int): The Timewarrior id
+            id (int or list[int]): One or more Timewarrior ids
             duration (timew.Duration): The duration to lengthen the interval by
         """
-        return self.__execute("lengthen", f"@{id}", f"{str(duration)}")
+        return self.__execute("lengthen", *self.__interval_ids(id), f"{str(duration)}")
 
     def modify(self, start_or_end, id, time):
         """Changes the start or end of an interval.
@@ -93,11 +93,11 @@ class TimeWarrior:
         """Advance the end date of a closed interval.
 
         Args:
-            id (int): The Timewarrior id
+            id (int or list[int]): One or more Timewarrior ids
             duration (timew.Duration): The duration to shorten the interval by
 
         """
-        return self.__execute("shorten", f"@{id}", f"{str(duration)}")
+        return self.__execute("shorten", *self.__interval_ids(id), f"{str(duration)}")
 
     def export(self, ids=None, start_time=None, end_time=None, tags=None):
         """export timewarrior entries by list of integer IDs, """ \
@@ -196,14 +196,14 @@ class TimeWarrior:
         return self.list(start_time, end_time)
 
     def split(self, id):
-        """Splits an interval into two equally sized adjacent intervals,
-        having the same tags.
+        """Splits each selected interval into two equally sized adjacent
+        intervals, having the same tags.
 
         Args:
-            id (int): The Timewarrior id to split
+            id (int or list[int]): One or more Timewarrior ids to split
 
         """
-        return self.__execute("split", f"@{id}")
+        return self.__execute("split", *self.__interval_ids(id))
 
     def start(self, time=None, tags=None):
         """Begins tracking using the current time with any specified set of tags.
@@ -242,13 +242,13 @@ class TimeWarrior:
         return self.__execute(*args)
 
     def tag(self, id, tags):
-        """Adds a tag to an interval.
+        """Adds tags to one or more intervals.
 
         Args:
-            id (int): The Timewarrior id
+            id (int or list[int]): One or more Timewarrior ids
             tags (list): The list of tags to add to the interval
         """
-        args = ["tag", f"@{id}"]
+        args = ["tag", *self.__interval_ids(id)]
         for tag in tags:
             args.append(f"{tag}")
 
@@ -279,17 +279,24 @@ class TimeWarrior:
         return self.__execute(*args)
 
     def untag(self, id, tags):
-        """Remove a tag from an interval
+        """Remove tags from one or more intervals
 
         Args:
-            id (int): The Timewarrior id
-            tag (str): The tag to remove
+            id (int or list[int]): One or more Timewarrior ids
+            tags (list[str]): The tags to remove
         """
-        args = ["untag", f"@{id}"]
+        args = ["untag", *self.__interval_ids(id)]
         for tag in tags:
             args.append(f'{tag}')
 
         return self.__execute(*args)
+
+    def __interval_ids(self, ids):
+        if type(ids) is int:
+            ids = [ids]
+        if type(ids) is not list or not ids or not all(type(id) is int for id in ids):
+            raise ValueError("ids must be an integer or a non-empty list of integers")
+        return [f"@{id}" for id in ids]
 
     def __strftimedelta(self, duration):
         if type(duration) is timedelta:
