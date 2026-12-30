@@ -8,10 +8,11 @@ timew.timewarrior module
 
    **annotate(id, annotation)**
 
-      Add annotation to an existing interval
+      Add an annotation to one or more intervals
 
       :Parameters:
-         *  **id** (*int*) – The Timewarrior id
+         *  **id** (*int* or *list* [*int*]) – One or more Timewarrior
+            ids
 
          *  **annotation** (*str*) – Annotation text to be set
 
@@ -28,10 +29,11 @@ timew.timewarrior module
 
    **delete(id)**
 
-      Deletes an interval.
+      Deletes one or more intervals.
 
       :Parameters:
-         **id** (*int*) – The Timewarrior id to be deleted
+         **id** (*int* or *list* [*int*]) – One or more Timewarrior
+         ids to be deleted
 
    **export(ids=None, start_time=None, end_time=None, tags=None)**
 
@@ -80,7 +82,8 @@ timew.timewarrior module
       Defer the end date of a closed interval.
 
       :Parameters:
-         *  **id** (*int*) – The Timewarrior id
+         *  **id** (*int* or *list* [*int*]) – One or more Timewarrior
+            ids
 
          *  **duration** (*timew.Duration*) – The duration to lengthen
             the interval by
@@ -135,18 +138,20 @@ timew.timewarrior module
       Advance the end date of a closed interval.
 
       :Parameters:
-         *  **id** (*int*) – The Timewarrior id
+         *  **id** (*int* or *list* [*int*]) – One or more Timewarrior
+            ids
 
          *  **duration** (*timew.Duration*) – The duration to shorten
             the interval by
 
    **split(id)**
 
-      Splits an interval into two equally sized adjacent intervals,
-      having the same tags.
+      Splits each selected interval into two equally sized adjacent
+      intervals, having the same tags.
 
       :Parameters:
-         **id** (*int*) – The Timewarrior id to split
+         **id** (*int* or *list* [*int*]) – One or more Timewarrior
+         ids to split
 
    **start(time=None, tags=None)**
 
@@ -194,10 +199,11 @@ timew.timewarrior module
 
    **tag(id, tags)**
 
-      Adds a tag to an interval.
+      Adds tags to one or more intervals.
 
       :Parameters:
-         *  **id** (*int*) – The Timewarrior id
+         *  **id** (*int* or *list* [*int*]) – One or more Timewarrior
+            ids
 
          *  **tags** (*list*) – The list of tags to add to the
             interval
@@ -224,9 +230,10 @@ timew.timewarrior module
 
    **untag(id, tags)**
 
-      Remove a tag from an interval
+      Remove tags from one or more intervals
 
       :Parameters:
-         *  **id** (*int*) – The Timewarrior id
+         *  **id** (*int* or *list* [*int*]) – One or more Timewarrior
+            ids
 
-         *  **tag** (*str*) – The tag to remove
+         *  **tags** (*list* [*str*]) – The tags to remove

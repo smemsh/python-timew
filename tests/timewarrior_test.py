@@ -114,9 +114,9 @@ def test_tag(timew):
 
 
 def test_untag(timew):
-    assert timew.tag(1, ["new tag", "another tag"]) == [
+    assert timew.untag(1, ["new tag", "another tag"]) == [
         TWBIN,
-        "tag",
+        "untag",
         "@1",
         "new tag",
         "another tag",
@@ -168,3 +168,45 @@ def test_export(timew):
 def test_annotate(timew):
     note = 'test annotation including spaces'
     assert timew.annotate(1, note) == [TWBIN, 'annotate', '@1', note]
+
+
+def test_annotate_multiple_ids(timew):
+    note = 'shared annotation'
+    assert timew.annotate([1, 2], note) == [TWBIN, 'annotate', '@1', '@2', note]
+
+
+def test_delete_multiple_ids(timew):
+    assert timew.delete([3, 4]) == [TWBIN, 'delete', '@3', '@4']
+
+
+def test_lengthen_multiple_ids(timew):
+    assert timew.lengthen([1, 2], Duration(timedelta(minutes=30))) == [
+        TWBIN, 'lengthen', '@1', '@2', 'PT1800S'
+    ]
+
+
+def test_shorten_multiple_ids(timew):
+    assert timew.shorten([1, 2], Duration(timedelta(minutes=10))) == [
+        TWBIN, 'shorten', '@1', '@2', 'PT600S'
+    ]
+
+
+def test_split_multiple_ids(timew):
+    assert timew.split([1, 2]) == [TWBIN, 'split', '@1', '@2']
+
+
+def test_tag_multiple_ids(timew):
+    assert timew.tag([1, 2], ['new tag', 'another tag']) == [
+        TWBIN, 'tag', '@1', '@2', 'new tag', 'another tag'
+    ]
+
+
+def test_untag_multiple_ids(timew):
+    assert timew.untag([1, 2], ['old tag']) == [TWBIN, 'untag', '@1', '@2', 'old tag']
+
+
+def test_interval_ids_must_be_non_empty_integers(timew):
+    with raises(ValueError):
+        timew.delete([])
+    with raises(ValueError):
+        timew.delete([1, '2'])
